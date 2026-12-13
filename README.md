@@ -41,4 +41,4 @@ python3.12 -m venv .venv
 
 The build prioritizes auditable answers and safe routing. Production ticketing, authentication, and live model verification are outside the current scope. The two known paraphrase misses count in the score. Try indirect wording or rewritten policy clauses to expose further gaps. With another day, test intent classification on unseen paraphrases and persist the retrieval index.
 
-[Scale measurements and design notes](docs/SCALE.md) · [Failure demos and traces](demo/) · [Recording outline](docs/DEMO_SCRIPT.md)
+[Scale measurements and design notes](docs/SCALE.md) · [Failure demos and traces](demo/)
