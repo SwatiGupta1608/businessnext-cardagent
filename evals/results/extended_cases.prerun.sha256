@@ -1,0 +1,4 @@
+# sha256 of evals/extended_cases.json, recorded before the extended cases were first run.
+# Revision 1 fixed only EX-022's fault fixture text (row wording), not any expectation.
+796364edd7850f1a75c95f83b22f58b30643e19f5c2b6a900e8fdd9d68e05c57  evals/extended_cases.json
+recorded 2026-12-13T10:06:33Z

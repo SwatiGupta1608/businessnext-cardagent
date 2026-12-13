@@ -1,0 +1,3 @@
+# Optional: only needed to word replies with a model (CARDAGENT_MODEL / --model).
+# Without it the agent uses the deterministic reply.
+anthropic==2.20.0

@@ -1,0 +1,75 @@
+name: ci
+
+on:
+  push:
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  test-and-gate:
+    name: tests + evaluation gate (Python 3.12, hybrid retrieval)
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      # No model in CI: replies use the deterministic composer, so results are reproducible.
+      CARDAGENT_MODEL: ""
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+
+      - name: Supplied inputs are unchanged
+        run: sha256sum -c evals/inputs.sha256
+
+      - name: Install
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r requirements.txt -r requirements-dev.txt -r requirements-model.txt
+
+      - name: Cache embedding model
+        uses: actions/cache@v4
+        with:
+          path: var/models
+          key: fastembed-bge-small-en-v1.5-${{ hashFiles('requirements.txt') }}
+
+      - name: Unit tests
+        run: python -m unittest discover -s tests -v
+
+      - name: Evaluation gate (known failures counted; regressions and unintended tickets fail)
+        run: python -m evals.run_all --gate evals/known_failures.json --tag ci
+
+      - name: Supplied inputs still unchanged after the run
+        run: sha256sum -c evals/inputs.sha256
+
+      - name: Upload evaluation results
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: evaluation-results
+          path: |
+            evals/results/ci.json
+            evals/results/ci.md
+
+  no-semantic:
+    name: tests without optional dependencies (Python 3.9, keyword retrieval only)
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    env:
+      CARDAGENT_ALLOW_NO_SEMANTIC: "1"
+      CARDAGENT_MODEL: ""
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.9"
+      - name: Unit tests (semantic-dependent tests skip)
+        run: python -m unittest discover -s tests

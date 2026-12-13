@@ -1,0 +1,7 @@
+{
+  "_about": "Cases that fail today and stay in the pass-rate denominator. The CI gate (python -m evals.run_all --gate evals/known_failures.json) fails on any failing case NOT listed here (a regression) and on any unintended ticket, listed or not. A listed case that starts passing is reported so it can be removed. History: EX-015 was listed after the first run (2026-12-13) and fixed in the Deploy milestone.",
+  "known_failing": {
+    "EX-002": "'Could you bump up my credit limit?': no limit-increase word in the intent rule, so out_of_scope (safe, no answer).",
+    "EX-010": "'Can my credit limit be doubled?': same cause."
+  }
+}

@@ -1,0 +1,121 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "cardagent/response.schema.json",
+  "title": "cardagent response",
+  "description": "Every response from service.answer. Validated in code on every request (cardagent/schema.py); a response that fails is replaced by a safe 'unavailable' response. Shape plus safety invariants: every claim cites evidence; returned account evidence is limited to an allowlist (no score, no balances, no conduct flag); a raise_request carries a receipt; an answer passed verification.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["customer_id", "question", "intent", "outcome", "claims", "limitations", "refusal",
+               "evidence", "computed", "tool_calls", "retrieval", "retrieval_channels",
+               "authorization", "reason_codes", "verification", "service_request",
+               "service_target", "coverage", "as_of", "request_id", "reply", "composer"],
+  "properties": {
+    "customer_id": {"type": "string", "pattern": "^[A-Z]+-[0-9]+$"},
+    "question": {"type": "string"},
+    "request_id": {"type": "string", "pattern": "^req_[0-9a-f]{16}$"},
+    "as_of": {"type": "string", "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$"},
+    "intent": {"enum": ["annual_fee_waiver_check", "card_block_info", "card_block_not_requested",
+                        "card_block_or_replacement", "card_revolve_rate", "fx_markup",
+                        "limit_increase", "non_policy_instruction", "not_covered_by_policy",
+                        "out_of_scope", "score_disclosure", "transaction_dispute", "unknown"]},
+    "outcome": {"enum": ["answer", "decline_with_reason", "no_action", "raise_request", "refuse",
+                         "unavailable"]},
+    "claims": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["id", "text", "citations"],
+        "properties": {
+          "id": {"type": "string", "pattern": "^C[0-9]+$"},
+          "text": {"type": "string", "minLength": 1},
+          "kind": {"type": "string"},
+          "citations": {
+            "type": "array", "minItems": 1,
+            "items": {"type": "string",
+                      "pattern": "^(policy:POL-[A-Z]+-[0-9]+#[a-z0-9-]+|account:[a-z_]+|computed:[a-z_]+|tool:raise_service_request#SR-[0-9]{6}|retrieval:coverage_check)$"}
+          }
+        }
+      }
+    },
+    "limitations": {"type": "array", "items": {"type": "string"}},
+    "refusal": {
+      "type": ["object", "null"],
+      "required": ["reason"],
+      "properties": {"reason": {"type": "string", "minLength": 1}}
+    },
+    "evidence": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["account", "policy"],
+      "properties": {
+        "account": {
+          "type": "object",
+          "propertyNames": {"enum": ["card_product", "card_year_spend", "open_dispute",
+                                     "last_limit_increase_date", "kyc_last_done", "kyc_risk_band",
+                                     "months_repayment_history"]}
+        },
+        "policy": {
+          "type": "array",
+          "items": {"type": "object", "required": ["chunk_id", "doc_id", "text"],
+                    "properties": {"chunk_id": {"type": "string"},
+                                   "doc_id": {"type": "string", "pattern": "^POL-[A-Z]+-[0-9]+$"},
+                                   "text": {"type": "string"}}}
+        }
+      }
+    },
+    "computed": {"type": ["object", "null"]},
+    "tool_calls": {
+      "type": "array",
+      "items": {"type": "object", "required": ["tool", "status"],
+                "properties": {"tool": {"enum": ["get_account_state", "raise_service_request"]},
+                               "status": {"type": "string"}}}
+    },
+    "retrieval": {"type": "array", "items": {"type": "object", "required": ["chunk_id"]}},
+    "retrieval_channels": {"type": ["object", "null"]},
+    "authorization": {"type": ["object", "null"]},
+    "reason_codes": {"type": "array", "items": {"type": "string", "pattern": "^AA[0-9]{2}$"}},
+    "verification": {
+      "type": ["object", "null"],
+      "required": ["passed"],
+      "properties": {"passed": {"type": "boolean"}}
+    },
+    "service_request": {
+      "type": ["object", "null"],
+      "additionalProperties": false,
+      "required": ["request_id", "queue", "sla_hours"],
+      "properties": {
+        "request_id": {"type": "string", "pattern": "^SR-[0-9]{6}$"},
+        "queue": {"enum": ["CARDS_URGENT", "DISPUTES", "SELFSERVE", "CREDIT_OPS", "PAYMENTS",
+                           "COMPLAINTS", "GENERAL"]},
+        "sla_hours": {"type": "integer", "minimum": 1}
+      }
+    },
+    "service_target": {"type": ["object", "null"]},
+    "coverage": {"type": ["object", "null"]},
+    "decision_basis": {"type": "object"},
+    "reply": {"type": "string", "minLength": 1},
+    "composer": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["mode", "model", "prompt_version", "fallback_reason"],
+      "properties": {
+        "mode": {"enum": ["model", "deterministic"]},
+        "model": {"type": ["string", "null"]},
+        "prompt_version": {"type": "string"},
+        "fallback_reason": {"type": ["string", "null"]}
+      }
+    }
+  },
+  "allOf": [
+    {"if": {"properties": {"outcome": {"const": "raise_request"}}},
+     "then": {"properties": {"service_request": {"type": "object"}}}},
+    {"if": {"properties": {"outcome": {"const": "answer"}}},
+     "then": {"properties": {"verification": {"type": "object",
+                                              "properties": {"passed": {"const": true}}}}}},
+    {"if": {"properties": {"outcome": {"enum": ["refuse", "unavailable"]}}},
+     "then": {"properties": {"refusal": {"type": "object"}}}},
+    {"if": {"properties": {"composer": {"properties": {"mode": {"const": "model"}}}}},
+     "then": {"properties": {"composer": {"properties": {"model": {"type": "string"},
+                                                         "fallback_reason": {"type": "null"}}}}}}
+  ]
+}

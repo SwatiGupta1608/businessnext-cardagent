@@ -1,0 +1,36 @@
+# Python and virtual environments
+__pycache__/
+*.py[cod]
+.venv/
+.ci-venv/
+venv/
+env/
+
+# Runtime data: ticket databases, traces, embedding-model cache (re-downloaded on first run)
+var/
+*.db
+*.db-journal
+*.sqlite
+*.sqlite3
+
+# Secrets and environment files
+.env
+.env.*
+*.pem
+*.key
+
+# Raw transcripts and local assistant/tool state
+*transcript*
+transcripts/
+.claude/
+
+# OS and editor files
+.DS_Store
+.vscode/
+.idea/
+
+# CI-only evaluation output (uploaded as a CI artifact instead)
+evals/results/ci.*
+
+# The assessment brief is the assessor's document and is not needed to run the project
+BRIEF_GenAI_LLM_Engineer.docx
