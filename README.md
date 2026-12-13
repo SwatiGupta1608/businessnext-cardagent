@@ -39,6 +39,6 @@ python3.12 -m venv .venv
 
 ## Trade-offs and next steps
 
-The build prioritizes auditable answers and safe routing. Production ticketing, authentication, and live model verification are outside the current scope. The two known paraphrase misses count in the score. Try indirect wording or rewritten policy clauses to expose further gaps. With another day, test intent classification on unseen paraphrases and persist the retrieval index.
+The build prioritizes auditable answers and safe routing. I left production ticketing, authentication, and live model verification out to focus the time box on verifiable answers and safe routing with the supplied fixtures. The two known paraphrase misses count in the score. Ask “Could you bump up my credit limit?” for `CUST-2001` with `--as-of 2026-12-13` to reproduce an `out_of_scope` refusal on a request that should receive reason code `AA05`. With another day, test intent classification on unseen paraphrases and persist the retrieval index.
 
 [Scale measurements and design notes](docs/SCALE.md) · [Failure demos and traces](demo/)
