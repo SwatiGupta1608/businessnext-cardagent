@@ -61,7 +61,7 @@ jobs:
 
   no-semantic:
     name: tests without optional dependencies (Python 3.9, keyword retrieval only)
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-22.04
     timeout-minutes: 10
     env:
       CARDAGENT_ALLOW_NO_SEMANTIC: "1"
